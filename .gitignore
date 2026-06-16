@@ -32,5 +32,11 @@ prototype-submission/
 .vercel
 .env*
 
+# Python
+venv/
+__pycache__/
+*.pyc
+*.db
+
 # Ignore large reference PDF
 Hijacking C2 Channels to Expose Android Threats (1).pdf
