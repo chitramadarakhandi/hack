@@ -24,6 +24,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Test artifacts
+malware-whisperer-backend/.test-tmp/
+malware-whisperer-frontend/test-results/
+malware-whisperer-frontend/playwright-report/
+
 # Vercel
 .vercel/
 
@@ -31,6 +36,8 @@ yarn-error.log*
 prototype-submission/
 .vercel
 .env*
+!.env.example
+!**/.env.example
 
 # Python
 venv/
