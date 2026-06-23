@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, cid--main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: malware-whisperer-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+      - name: Secret scan
+        working-directory: .
+        run: |
+          if git grep -n "mw-sandbox-secret-key-2026" -- . \
+            ":(exclude)malware-whisperer-backend/tests/conftest.py" \
+            ":(exclude)malware-whisperer-backend/tests/test_api.py"; then
+            echo "Forbidden default credential found in tracked files"
+            exit 1
+          fi
+      - name: Run pytest
+        env:
+          ADMIN_ACCESS_KEY: test-admin-access-key
+          JWT_SECRET_KEY: test-jwt-secret-key
+          AUDIT_HMAC_KEY: test-audit-hmac-key
+          DISABLE_DNS_SINKHOLE: "true"
+          RATELIMIT_ENABLED: "false"
+          DEMO_MODE: "true"
+        run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: malware-whisperer-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: malware-whisperer-frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+      - name: Unit tests
+        run: npm test --if-present

@@ -34,6 +34,7 @@ The application is structured into two main components:
 Navigate to the `malware-whisperer-backend` folder:
 ```bash
 cd malware-whisperer-backend
+cp .env.local.example .env.local   # then edit keys in .env.local
 ```
 
 - **Run Dev Server (Automatic script)**:
@@ -131,3 +132,61 @@ The backend is designed for direct containerized hosting on Render using the `re
 The frontend is hosted as a serverless static bundle on Vercel.
 - Live Web App: [https://malware-whisperer-frontend.vercel.app/](https://malware-whisperer-frontend.vercel.app/)
 - Uses Hash Routing (`/#/...`) to prevent server routing conflicts and support browser refresh/navigation on deep-linked views.
+
+**Render environment variables (production backend):**
+- `ADMIN_ACCESS_KEY` — strong random admin login key (required)
+- `JWT_SECRET_KEY` — JWT signing secret (required)
+- `AUDIT_HMAC_KEY` — HMAC key for evidence ledger (required)
+- `GEMINI_API_KEY` — enables AI officer briefs (optional; template fallback works)
+- `DEMO_MODE=true` — enables read-only demo auth and pre-loaded demo case
+- `ALLOWED_ORIGINS` — comma-separated frontend URLs (e.g. `https://malware-whisperer-frontend.vercel.app`)
+
+Use [UptimeRobot](https://uptimerobot.com) or similar to ping `/health` every 10 minutes to avoid Render free-tier cold starts during judging.
+
+---
+
+## Demo Mode (For Judges)
+
+1. Open the deployed app landing page.
+2. Click **Load Demo Case** (auto-authenticates read-only demo session) or **Try Demo (read-only)** on the auth gate.
+3. Explore pre-loaded banking trojan analysis, C2 events, and generate an officer brief on the CID Tools page.
+
+No access key or sample APK required.
+
+---
+
+## Active Deception Setup (Local)
+
+Live deception requires redirecting malware DNS to this backend. **Render cannot bind port 53** — run locally or on a VPS:
+
+1. Start backend with DNS sinkhole: set `DNS_SINKHOLE_PORT=53` and run with admin/sudo privileges (or use port `5353` for testing).
+2. Point the test device/emulator DNS to the backend machine IP.
+3. Install a sample APK that beacons to a sinkholed domain; observe events on the **Live Deception** dashboard.
+
+For hackathon demos without live malware, use **Time Warp** on the deception page or the pre-loaded demo case.
+
+---
+
+## Roadmap
+
+| Month | Focus |
+|-------|--------|
+| 1 | Multi-user analyst accounts, case management, per-analyst evidence attribution |
+| 2 | Real dynamic sandbox (CAPE v2 / cloud emulator integration) |
+| 3 | MISP / OpenCTI threat-intel feed integration |
+| 4 | Court-admissible evidence packaging + legal review workflow |
+
+---
+
+## Team
+
+| Name | Role |
+|------|------|
+| Rohan Ambathi | Full-stack / platform lead |
+| *(Add teammates)* | *(Role)* |
+
+---
+
+## Pitch Video
+
+*(Add unlisted YouTube URL after recording — 90s: problem → architecture → demo → roadmap)*
