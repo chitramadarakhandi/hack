@@ -178,12 +178,16 @@ For hackathon demos without live malware, use **Time Warp** on the deception pag
 
 ---
 
-## Team
+## Creator & Team
 
-| Name | Role |
-|------|------|
-| Rohan Ambathi | Full-stack / platform lead |
-| *(Add teammates)* | *(Role)* |
+| Name | Role | Notes |
+|------|------|-------|
+| Rohan Ambathi | Creator / full-stack platform lead | Project owner for the CID Hackathon submission |
+| *(Add teammates)* | *(Role)* | *(Add contribution)* |
+
+Implementation note: AI coding assistance was used for parts of implementation,
+testing, repair, and documentation. The project ownership and submission
+direction remain with Rohan Ambathi.
 
 ---
 
