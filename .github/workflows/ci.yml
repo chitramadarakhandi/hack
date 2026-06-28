@@ -24,7 +24,7 @@ jobs:
       - name: Secret scan
         working-directory: .
         run: |
-          if git grep -n "mw-sandbox-secret-key-2026" -- . \
+          if git grep -n "mw-sandbox-[s]ecret-key-2026" -- . \
             ":(exclude)malware-whisperer-backend/tests/conftest.py" \
             ":(exclude)malware-whisperer-backend/tests/test_api.py"; then
             echo "Forbidden default credential found in tracked files"
