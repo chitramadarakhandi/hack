@@ -25,6 +25,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # Test artifacts
+malware-whisperer-backend/.cache/
 malware-whisperer-backend/.test-tmp/
 malware-whisperer-frontend/test-results/
 malware-whisperer-frontend/playwright-report/
