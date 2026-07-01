@@ -121,50 +121,38 @@ cd malware-whisperer-backend
 
 ---
 
-## 🚀 Deployment
+## Local Hackathon Run
 
-### Backend (Render Deployment)
-The backend is designed for direct containerized hosting on Render using the `render.yaml` blueprint.
-- Connected remote repository: `https://github.com/rohanambati-bot/cid-`
-- Deployment uses the Docker runtime inside `malware-whisperer-backend/Dockerfile`.
+Run the project locally during judging:
 
-### Frontend (Vercel Deployment)
-The frontend is hosted as a serverless static bundle on Vercel.
-- Live Web App: [https://malware-whisperer-frontend.vercel.app/](https://malware-whisperer-frontend.vercel.app/)
-- Uses Hash Routing (`/#/...`) to prevent server routing conflicts and support browser refresh/navigation on deep-linked views.
+```bash
+cd malware-whisperer-backend
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
 
-**Render environment variables (production backend):**
+```bash
+cd malware-whisperer-frontend
+npm run dev
+```
+
+Open the frontend at `http://localhost:5173`.
+
+**Local environment variables:**
 - `ADMIN_ACCESS_KEY` — strong random admin login key (required)
 - `JWT_SECRET_KEY` — JWT signing secret (required)
 - `AUDIT_HMAC_KEY` — HMAC key for evidence ledger (required)
 - `GEMINI_API_KEY` — enables AI officer briefs (optional; template fallback works)
-- `DEMO_MODE=true` — enables read-only demo auth and pre-loaded demo case
-- `ALLOWED_ORIGINS` — comma-separated frontend URLs (e.g. `https://malware-whisperer-frontend.vercel.app`)
-
-Use [UptimeRobot](https://uptimerobot.com) or similar to ping `/health` every 10 minutes to avoid Render free-tier cold starts during judging.
+- `ALLOWED_ORIGINS` — comma-separated local frontend URLs, usually `http://localhost:5173`
 
 ---
 
-## Demo Mode (For Judges)
+## Active Deception Setup
 
-1. Open the deployed app landing page.
-2. Click **Launch Command Dashboard** to enter the workspace interface.
-3. The platform automatically loads the latest analyzed package to display threat score dial, permissions, and decompilation.
-4. Navigate to the **Deception** tab and click **Time Warp** or **Fire Test Beacon** to simulate a live active deception scenario with incoming C2 network logs, DNS redirections, and device fingerprints in real-time.
-
-No access key or credentials required.
-
----
-
-## Active Deception Setup (Local)
-
-Live deception requires redirecting malware DNS to this backend. **Render cannot bind port 53** — run locally or on a VPS:
+Live deception requires redirecting malware DNS or HTTP traffic to this local backend:
 
 1. Start backend with DNS sinkhole: set `DNS_SINKHOLE_PORT=53` and run with admin/sudo privileges (or use port `5353` for testing).
 2. Point the test device/emulator DNS to the backend machine IP.
 3. Install a sample APK that beacons to a sinkholed domain; observe events on the **Live Deception** dashboard.
-
-For hackathon demos without live malware, click the **Time Warp** button on the deception page.
 
 ---
 
@@ -172,7 +160,7 @@ For hackathon demos without live malware, click the **Time Warp** button on the 
 
 - **Honeypot Port Mapping:** The fake C2 server listens only on the FastAPI backend port. Real malware traffic attempting to reach `80` or `443` will fail unless redirected to the FastAPI port via a local reverse proxy.
 - **TLS/HTTPS Interception:** Plaintext HTTP C2 traffic is captured seamlessly. However, HTTPS C2 traffic cannot be intercepted by simple DNS sinkholing due to certificate trust boundary rules. (TLS-based behaviors must instead be analyzed via Frida SSL-pinning bypass scripts during runtime sandbox execution).
-- **Static vs. Live Disconnection:** Uploading and statically analyzing an APK does not generate live deception traffic. The static scanner reads file structure and permissions offline, whereas the Deception interface requires real network telemetry (which is simulated via Time Warp/Test Beacon).
+- **Static vs. Live Disconnection:** Uploading and statically analyzing an APK does not generate live deception traffic. The static scanner reads file structure and permissions offline, whereas the Deception interface requires real network telemetry from the sandbox, DNS sinkhole, C2 capture route, or imported packet captures.
 - **Unauthenticated Case ID:** The `case_id` query parameter and `x-case-id` header used for classifying intercepted C2 events are client-supplied and unauthenticated. They should not be treated as cryptographically bound or secure evidence of origin.
 - **Port 53 Binding Requirements:** The DNS Sinkhole UDP server requires root/administrator privileges to bind to port 53. If not run as admin, it falls back to port `5353`, requiring client resolvers to support non-standard DNS ports.
 
