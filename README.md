@@ -148,10 +148,11 @@ Use [UptimeRobot](https://uptimerobot.com) or similar to ping `/health` every 10
 ## Demo Mode (For Judges)
 
 1. Open the deployed app landing page.
-2. Click **Load Demo Case** (auto-authenticates read-only demo session) or **Try Demo (read-only)** on the auth gate.
-3. Explore pre-loaded banking trojan analysis, C2 events, and generate an officer brief on the CID Tools page.
+2. Click **Launch Command Dashboard** to enter the workspace interface.
+3. The platform automatically loads the latest analyzed package to display threat score dial, permissions, and decompilation.
+4. Navigate to the **Deception** tab and click **Time Warp** or **Fire Test Beacon** to simulate a live active deception scenario with incoming C2 network logs, DNS redirections, and device fingerprints in real-time.
 
-No access key or sample APK required.
+No access key or credentials required.
 
 ---
 
@@ -163,7 +164,17 @@ Live deception requires redirecting malware DNS to this backend. **Render cannot
 2. Point the test device/emulator DNS to the backend machine IP.
 3. Install a sample APK that beacons to a sinkholed domain; observe events on the **Live Deception** dashboard.
 
-For hackathon demos without live malware, use **Time Warp** on the deception page or the pre-loaded demo case.
+For hackathon demos without live malware, click the **Time Warp** button on the deception page.
+
+---
+
+## ⚠️ Known Limitations
+
+- **Honeypot Port Mapping:** The fake C2 server listens only on the FastAPI backend port. Real malware traffic attempting to reach `80` or `443` will fail unless redirected to the FastAPI port via a local reverse proxy.
+- **TLS/HTTPS Interception:** Plaintext HTTP C2 traffic is captured seamlessly. However, HTTPS C2 traffic cannot be intercepted by simple DNS sinkholing due to certificate trust boundary rules. (TLS-based behaviors must instead be analyzed via Frida SSL-pinning bypass scripts during runtime sandbox execution).
+- **Static vs. Live Disconnection:** Uploading and statically analyzing an APK does not generate live deception traffic. The static scanner reads file structure and permissions offline, whereas the Deception interface requires real network telemetry (which is simulated via Time Warp/Test Beacon).
+- **Unauthenticated Case ID:** The `case_id` query parameter and `x-case-id` header used for classifying intercepted C2 events are client-supplied and unauthenticated. They should not be treated as cryptographically bound or secure evidence of origin.
+- **Port 53 Binding Requirements:** The DNS Sinkhole UDP server requires root/administrator privileges to bind to port 53. If not run as admin, it falls back to port `5353`, requiring client resolvers to support non-standard DNS ports.
 
 ---
 
